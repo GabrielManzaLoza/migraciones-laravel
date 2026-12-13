@@ -25,7 +25,15 @@ services:
     nginx:
         image: nginx:alpine
         ports:
-            - "8080:80"
+            # CAMBIO: 8080 -> 8082
+            # Formato "PUERTO_DE_TU_PC:PUERTO_DEL_CONTENEDOR".
+            # Solo se cambia el de la izquierda, el que se abre en tu PC. Dos
+            # programas no pueden usar el mismo puerto de tu PC a la vez, y
+            # 8080 lo usa mi-proyecto-php y 8081 lo usa agencia-viajes-gabriel.
+            # El de la derecha (80) es donde escucha Nginx dentro del contenedor
+            # y es el mismo en todos los proyectos, no hay que tocarlo.
+            # Resultado: la web se abre en http://localhost:8082
+            - "8082:80"
         depends_on:
             - php
         volumes:
@@ -40,8 +48,17 @@ services:
             MYSQL_USER: alumno
             MYSQL_PASSWORD: alumno
         ports:
-            # Para evitar colisiones con MySQL local del host puedes cambiar el puerto 3306 por otro, por ejemplo 3307:3306
-            - "3307:3307"
+            # CAMBIO: 3307:3307 (mal) -> 3308:3306
+            # Izquierda (3308): puerto de tu PC, distinto al de los otros
+            # proyectos (3306 y 3307) para evitar choques. Solo lo usas si te
+            # conectas desde fuera de Docker (DBeaver, MySQL Workbench...).
+            # Derecha (3306): MySQL siempre escucha en 3306 dentro del
+            # contenedor. Con 3307:3307 el puerto 3307 de tu PC apuntaba a algo
+            # que no existe en el contenedor y no podías conectarte.
+            # Laravel no lo nota: PHP habla con MySQL por la red interna de
+            # Docker (host "mysql", puerto 3306), así que en el .env sigue
+            # siendo DB_PORT=3306.
+            - "3308:3306"
         volumes:
             - dbdata:/var/lib/mysql
             - ./docker/scripts:/scripts
@@ -49,4 +66,8 @@ services:
         tmpfs:
             - /tmp
 volumes:
+    # No hay que cambiar nada: Docker antepone al nombre del volumen el de la
+    # carpeta del proyecto (migraciones-laravel_dbdata), así que la base de
+    # datos de este proyecto es independiente de la de los otros mientras la
+    # carpeta se llame distinto.
     dbdata:
