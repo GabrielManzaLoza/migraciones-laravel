@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Note;
+use App\Models\Employee;
 
 Route::view('/', 'landing.index')-> name('home');
 Route::view('/about', 'landing.about')-> name('about');
@@ -33,4 +34,16 @@ Route::get('/nota-masiva', function () {
         'description' => 'Creada con create()',
         'done' => true,
     ]);
+});
+
+Route::get('/crear-empleado', function () {
+    Employee::create([
+        'emp_id' => 1,
+        'emp_firstname' => 'Laura',
+        'emp_lastname' => 'García Pérez',
+        'emp_birth_date' => '1990-05-14',
+        'emp_hire_date' => '2020-09-01',
+        'salary' => 1850.50,
+    ]);
+    return 'Empleado creado';
 });
