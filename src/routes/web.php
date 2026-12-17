@@ -2,8 +2,12 @@
 
 use App\Models\Note;
 use App\Models\Employee;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
 
 Route::view('/', 'landing.index')-> name('home');
+//Route::view('/inicio', 'landing.index')->name('home');
+
 Route::view('/about', 'landing.about')-> name('about');
 Route::view('/servicios', 'landing.services')->name('servicios');
 Route::view('/contacto', 'landing.contact')->name('contactoS');
@@ -47,3 +51,6 @@ Route::get('/crear-empleado', function () {
     ]);
     return 'Empleado creado';
 });
+
+Route::get('/usuarios', [UserController::class, 'index'])->name('user.index');
+//Route::get('/', [UserController::class, 'index'])->name('user.index');
